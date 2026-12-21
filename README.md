@@ -14,8 +14,19 @@ Simple, opinionated sync between your devices through **your own o-synced server
 
 ## Requirements
 
-You need an **o-synced server** (Rust, single binary or Docker image). This plugin does
-nothing on its own.
+You need an **o-synced server**. This plugin does nothing on its own.
+
+- **Server:** [edv-bartl/o-synced-server](https://github.com/edv-bartl/o-synced-server): Rust,
+  single binary or Docker image `ghcr.io/edv-bartl/o-synced-server`, with a web interface for
+  browsing notes, history and devices.
+- **Daemon** for folders without Obsidian (e.g. an AI agent's working copy on a Linux box):
+  `osyncedd`, in the same repository. Install with
+  ```sh
+  curl -fsSL https://raw.githubusercontent.com/edv-bartl/o-synced-server/main/scripts/install-osyncedd.sh \
+    | sh -s -- --server https://sync.example.com --dir ~/Notes --vault main
+  ```
+- Setting up a phone: the server's web interface offers a ready-made **starter vault** with
+  this plugin pre-installed (Devices → Download starter vault).
 
 ## Network use
 
