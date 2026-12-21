@@ -1,0 +1,32 @@
+# Release for Obsidian: push a tag that equals the version in manifest.json (e.g. 0.3.0, no "v").
+# Obsidian's community catalogue downloads main.js, manifest.json and styles.css from that release.
+name: release
+
+on:
+  push:
+    tags: ["*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Tag must match manifest.json, package.json and versions.json
+        run: |
+          v=$(jq -r .version manifest.json)
+          test "$v" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME != manifest.json $v"; exit 1; }
+          test "$(jq -r .version package.json)" = "$v" || { echo "package.json version differs"; exit 1; }
+          jq -e --arg v "$v" 'has($v)' versions.json >/dev/null || { echo "versions.json lacks $v"; exit 1; }
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" main.js manifest.json styles.css --title "$GITHUB_REF_NAME" --generate-notes

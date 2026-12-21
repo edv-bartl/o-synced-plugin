@@ -1,0 +1,15 @@
+{
+  "name": "o-synced-plugin",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "check": "tsc --noEmit",
+    "build": "tsc --noEmit && esbuild src/main.ts --bundle --external:obsidian --external:@codemirror/* --format=cjs --target=es2020 --outfile=main.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "obsidian": "^1.16.0",
+    "typescript": "^7.1.2"
+  },
+  "license": "MIT OR Apache-2.0"
+}
