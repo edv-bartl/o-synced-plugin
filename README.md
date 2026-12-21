@@ -36,6 +36,9 @@ This plugin talks **only to the o-synced server URL you enter** in its settings:
   whose name starts with `.`, e.g. `.obsidian`, `.trash`);
 - it keeps a WebSocket connection open to be notified about changes.
 
+Because it syncs the whole vault, it **reads every file in the vault** (it lists all files to
+find changes, and reads a file's content to upload it). Nothing else.
+
 No telemetry, no third-party services. The device token is stored in the plugin's data in
 your vault's config folder.
 
