@@ -1,6 +1,6 @@
 {
-  "name": "o-synced-plugin",
-  "version": "0.2.2",
+  "name": "osynced-plugin",
+  "version": "0.3.0",
   "private": true,
   "scripts": {
     "check": "tsc --noEmit",

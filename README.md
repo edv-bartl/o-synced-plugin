@@ -1,6 +1,6 @@
-# o-synced for Obsidian
+# osynced for Obsidian
 
-Simple, opinionated sync between your devices through **your own o-synced server**.
+Simple, opinionated sync between your devices through **your own osynced server**.
 
 - **The server is the single source of truth.** Every file has a linear revision history.
 - **No conflict files.** Edits on different lines merge automatically (line-based, never
@@ -14,15 +14,15 @@ Simple, opinionated sync between your devices through **your own o-synced server
 
 ## Requirements
 
-You need an **o-synced server**. This plugin does nothing on its own.
+You need an **osynced server**. This plugin does nothing on its own.
 
-- **Server:** [edv-bartl/o-synced-server](https://github.com/edv-bartl/o-synced-server): Rust,
-  single binary or Docker image `ghcr.io/edv-bartl/o-synced-server`, with a web interface for
+- **Server:** [edv-bartl/osynced-server](https://github.com/edv-bartl/osynced-server): Rust,
+  single binary or Docker image `ghcr.io/edv-bartl/osynced-server`, with a web interface for
   browsing notes, history and devices.
 - **Daemon** for folders without Obsidian (e.g. an AI agent's working copy on a Linux box):
   `osyncedd`, in the same repository. Install with
   ```sh
-  curl -fsSL https://raw.githubusercontent.com/edv-bartl/o-synced-server/main/scripts/install-osyncedd.sh \
+  curl -fsSL https://raw.githubusercontent.com/edv-bartl/osynced-server/main/scripts/install-osyncedd.sh \
     | sh -s -- --server https://sync.example.com --dir ~/Notes --vault main
   ```
 - Setting up a phone: the server's web interface offers a ready-made **starter vault** with
@@ -30,7 +30,7 @@ You need an **o-synced server**. This plugin does nothing on its own.
 
 ## Network use
 
-This plugin talks **only to the o-synced server URL you enter** in its settings:
+This plugin talks **only to the osynced server URL you enter** in its settings:
 
 - it uploads and downloads the files of your vault (except anything in a folder or file
   whose name starts with `.`, e.g. `.obsidian`, `.trash`);
@@ -45,7 +45,7 @@ your vault's config folder.
 ## Setup
 
 1. Install and enable the plugin.
-2. Settings → o-synced: enter your server URL, then **Connect**.
+2. Settings → osynced: enter your server URL, then **Connect**.
 3. Your browser opens the approval page of your server. Sign in, check that the code matches
    the one shown in Obsidian, click **Allow**, switch back to Obsidian.
 

@@ -5,7 +5,7 @@ import { getLanguage } from "obsidian";
 // To add a language: copy `en`, translate the values, register it in `languages`.
 
 /** Product name, used in all texts (one place to rename). */
-export const NAME = "o-synced";
+export const NAME = "osynced";
 
 const en = {
   "cmd.sync": "Sync now",

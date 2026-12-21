@@ -1,4 +1,4 @@
-// o-synced Obsidian plugin. Thin client: the server merges, the plugin uploads
+// osynced Obsidian plugin. Thin client: the server merges, the plugin uploads
 // "my version, based on rev N", writes back what the server returns and applies remote changes.
 
 import { NAME, t } from "./i18n";
@@ -133,7 +133,7 @@ export default class OSync extends Plugin {
     const ct = "application/x-www-form-urlencoded";
     const r = await requestUrl({
       url: `${server}/oauth/device_authorization`, method: "POST", contentType: ct,
-      body: form({ client_id: "o-synced-obsidian", device_name: name }), throw: false,
+      body: form({ client_id: "osynced-obsidian", device_name: name }), throw: false,
     });
     if (r.status !== 200) { new Notice(t("notice.serverStatus", { status: r.status })); return; }
     const d = r.json as { device_code: string; user_code: string; verification_uri: string; verification_uri_complete?: string; interval?: number };
@@ -147,7 +147,7 @@ export default class OSync extends Plugin {
       if (modal.closedByUser) return;
       const p = await requestUrl({
         url: `${server}/oauth/token`, method: "POST", contentType: ct, throw: false,
-        body: form({ grant_type: "urn:ietf:params:oauth:grant-type:device_code", device_code: d.device_code, client_id: "o-synced-obsidian" }),
+        body: form({ grant_type: "urn:ietf:params:oauth:grant-type:device_code", device_code: d.device_code, client_id: "osynced-obsidian" }),
       });
       if (p.status === 200) {
         const tok = p.json as { access_token: string; device_name?: string };
@@ -245,7 +245,7 @@ export default class OSync extends Plugin {
         if (doPull) {
           for (const p of this.failed) paths.add(p);
           this.failed.clear();
-          try { for (const p of await this.pull()) paths.add(p); } catch (e) { ok = false; console.warn("o-synced pull", e); }
+          try { for (const p of await this.pull()) paths.add(p); } catch (e) { ok = false; console.warn("osynced pull", e); }
         }
         let i = 0;
         for (const p of paths) {
@@ -257,7 +257,7 @@ export default class OSync extends Plugin {
           } catch (e) {
             ok = false;
             this.failed.add(p);
-            console.warn("o-synced push", p, e);
+            console.warn("osynced push", p, e);
             this.log("⚠", p, t("log.error", { msg: String((e as Error).message ?? e) }));
           }
         }
@@ -401,7 +401,7 @@ export default class OSync extends Plugin {
         try {
           await this.apply(c, dirty);
         } catch (e) {
-          console.warn("o-synced apply", c.path, e);
+          console.warn("osynced apply", c.path, e);
           dirty.push(c.path);
         }
         this.data.lastSeq = c.seq;
@@ -554,11 +554,11 @@ class PairModal extends Modal {
     contentEl.createDiv({ text: this.code, attr: { style: "font-size:2em;letter-spacing:.12em;text-align:center;font-family:var(--font-monospace);margin:.6em 0" } });
     const p = contentEl.createEl("p", { text: t("pair.notOpened") });
     p.createEl("a", { text: t("pair.openLink"), href: this.url });
-    contentEl.createEl("p", { text: t("pair.waiting"), cls: "o-synced-wait" });
+    contentEl.createEl("p", { text: t("pair.waiting"), cls: "osynced-wait" });
   }
   finish(msg: string) {
     this.done = true;
-    const w = this.contentEl.querySelector(".o-synced-wait");
+    const w = this.contentEl.querySelector(".osynced-wait");
     if (w) w.textContent = msg;
     window.setTimeout(() => this.close(), 2500);
   }
