@@ -1,5 +1,7 @@
+import { getLanguage } from "obsidian";
+
 // UI texts. English is the default; other languages fall back to English per key.
-// The language follows Obsidian's own setting (Settings → General → Language).
+// The language follows Obsidian's own setting (Settings → General → Language), via getLanguage().
 // To add a language: copy `en`, translate the values, register it in `languages`.
 
 /** Product name, used in all texts (one place to rename). */
@@ -120,14 +122,9 @@ const de: Partial<Record<Key, string>> = {
 
 const languages: Record<string, Partial<Record<Key, string>>> = { en, de };
 
-/** Obsidian keeps its UI language in localStorage ("de", "fr", "zh-TW", …); unset means English. */
+/** Obsidian's UI language ("en", "de", "zh-TW", …). */
 function detect(): string {
-  let lang = "en";
-  try {
-    lang = window.localStorage.getItem("language") || "en";
-  } catch {
-    /* ignore */
-  }
+  const lang = getLanguage() || "en";
   return languages[lang] ? lang : languages[lang.split("-")[0]] ? lang.split("-")[0] : "en";
 }
 

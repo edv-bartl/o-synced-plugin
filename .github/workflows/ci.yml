@@ -20,6 +20,7 @@ jobs:
           cache: npm
       # --ignore-scripts: no install scripts from dependencies run in CI.
       - run: npm ci --ignore-scripts
+      - run: npm run lint
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:

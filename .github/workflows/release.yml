@@ -25,6 +25,7 @@ jobs:
           test "$(jq -r .version package.json)" = "$v" || { echo "package.json version differs"; exit 1; }
           jq -e --arg v "$v" 'has($v)' versions.json >/dev/null || { echo "versions.json lacks $v"; exit 1; }
       - run: npm ci --ignore-scripts
+      - run: npm run lint
       - run: npm run build
       - name: Publish release
         env:

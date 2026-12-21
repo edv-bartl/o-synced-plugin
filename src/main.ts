@@ -50,7 +50,7 @@ export default class OSync extends Plugin {
   private saveTimer: number | null = null;
 
   async onload() {
-    const saved = (await this.loadData()) ?? {};
+    const saved = ((await this.loadData()) ?? {}) as Partial<Data>;
     this.data = {
       settings: { server: "", token: "", vault: "main", deviceName: "", ...(saved.settings ?? {}) },
       binding: saved.binding ?? "",
@@ -81,11 +81,11 @@ export default class OSync extends Plugin {
       this.registerEvent(this.app.vault.on("modify", onChange));
       this.registerEvent(this.app.vault.on("delete", onChange));
       this.registerEvent(this.app.vault.on("rename", (f, old) => { this.schedule(f.path); this.schedule(old); }));
-      this.start();
+      void this.start();
     });
     this.registerInterval(window.setInterval(() => this.requestPull(), POLL_MS));
-    this.registerDomEvent(document, "visibilitychange", () => {
-      if (document.visibilityState === "visible") { this.connectWs(); this.requestPull(); }
+    this.registerDomEvent(activeDocument, "visibilitychange", () => {
+      if (activeDocument.visibilityState === "visible") { this.connectWs(); this.requestPull(); }
     });
   }
 
@@ -216,7 +216,7 @@ export default class OSync extends Plugin {
   requestPull() {
     if (!this.configured()) return;
     this.pullWanted = true;
-    this.kick();
+    void this.kick();
   }
 
   async fullSync() {
@@ -505,6 +505,8 @@ function resolveConflict(editor: Editor, mode: "this" | "all") {
   editor.replaceRange(res.join("\n"), { line: 0, ch: 0 }, { line: last, ch: editor.getLine(last).length });
 }
 
+// Classic settings tab: the declarative settings API (getSettingDefinitions) needs Obsidian 1.13,
+// this keeps the plugin usable on older versions.
 class OSyncSettings extends PluginSettingTab {
   constructor(app: App, private plugin: OSync) {
     super(app, plugin);
@@ -524,7 +526,7 @@ class OSyncSettings extends PluginSettingTab {
           void this.plugin.fullSync();
           new Notice(t("notice.syncing"));
         }))
-        .addButton((b) => b.setButtonText(t("settings.disconnect")).setWarning().onClick(async () => {
+        .addButton((b) => b.setButtonText(t("settings.disconnect")).setClass("mod-warning").onClick(async () => {
           await this.plugin.unpair();
           this.display();
         }));
@@ -549,7 +551,7 @@ class PairModal extends Modal {
     const { contentEl } = this;
     contentEl.createEl("h3", { text: t("pair.title") });
     contentEl.createEl("p", { text: t("pair.intro") });
-    contentEl.createEl("div", { text: this.code, attr: { style: "font-size:2em;letter-spacing:.12em;text-align:center;font-family:var(--font-monospace);margin:.6em 0" } });
+    contentEl.createDiv({ text: this.code, attr: { style: "font-size:2em;letter-spacing:.12em;text-align:center;font-family:var(--font-monospace);margin:.6em 0" } });
     const p = contentEl.createEl("p", { text: t("pair.notOpened") });
     p.createEl("a", { text: t("pair.openLink"), href: this.url });
     contentEl.createEl("p", { text: t("pair.waiting"), cls: "o-synced-wait" });
@@ -578,13 +580,13 @@ class ActivityModal extends Modal {
       contentEl.createEl("p", { text: t("activity.empty") });
       return;
     }
-    const list = contentEl.createEl("div", { attr: { style: "max-height:60vh;overflow:auto;font-size:var(--font-ui-small)" } });
+    const list = contentEl.createDiv({ attr: { style: "max-height:60vh;overflow:auto;font-size:var(--font-ui-small)" } });
     for (const a of this.plugin.activity) {
-      const row = list.createEl("div", { attr: { style: "display:flex;gap:8px;padding:3px 0;border-bottom:1px solid var(--background-modifier-border)" } });
-      row.createEl("span", { text: new Date(a.t).toLocaleTimeString(), attr: { style: "color:var(--text-muted);min-width:5.5em" } });
-      row.createEl("span", { text: a.icon, attr: { style: "min-width:1.2em" } });
-      const name = row.createEl("span", { text: a.path, attr: { style: "flex:1;overflow-wrap:anywhere" } });
-      if (a.note) name.createEl("div", { text: a.note, attr: { style: "color:var(--text-muted)" } });
+      const row = list.createDiv({ attr: { style: "display:flex;gap:8px;padding:3px 0;border-bottom:1px solid var(--background-modifier-border)" } });
+      row.createSpan({ text: new Date(a.t).toLocaleTimeString(), attr: { style: "color:var(--text-muted);min-width:5.5em" } });
+      row.createSpan({ text: a.icon, attr: { style: "min-width:1.2em" } });
+      const name = row.createSpan({ text: a.path, attr: { style: "flex:1;overflow-wrap:anywhere" } });
+      if (a.note) name.createDiv({ text: a.note, attr: { style: "color:var(--text-muted)" } });
     }
     contentEl.createEl("p", { text: t("activity.legend"), cls: "setting-item-description" });
   }
