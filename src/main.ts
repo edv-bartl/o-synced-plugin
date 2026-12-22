@@ -3,7 +3,7 @@
 
 import { NAME, t } from "./i18n";
 import {
-  App, Editor, Modal, Notice, Platform, Plugin, PluginSettingTab, Setting, TAbstractFile, TFile, TFolder, normalizePath, requestUrl,
+  App, Editor, Modal, Notice, Platform, Plugin, PluginSettingTab, SettingDefinitionItem, TAbstractFile, TFile, TFolder, normalizePath, requestUrl,
 } from "obsidian";
 
 interface Settings { server: string; token: string; vault: string; deviceName: string }
@@ -505,39 +505,68 @@ function resolveConflict(editor: Editor, mode: "this" | "all") {
   editor.replaceRange(res.join("\n"), { line: 0, ch: 0 }, { line: last, ch: editor.getLine(last).length });
 }
 
-// Classic settings tab: the declarative settings API (getSettingDefinitions) needs Obsidian 1.13,
-// this keeps the plugin usable on older versions.
+// Declarative settings (Obsidian 1.13+): rendered by Obsidian and included in its settings search.
 class OSyncSettings extends PluginSettingTab {
   constructor(app: App, private plugin: OSync) {
     super(app, plugin);
   }
 
-  display() {
-    const { containerEl } = this;
+  getSettingDefinitions(): SettingDefinitionItem[] {
     const s = this.plugin.data.settings;
-    containerEl.empty();
-    new Setting(containerEl).setName(t("settings.server")).setDesc(t("settings.serverDesc"))
-      .addText((t) => t.setValue(s.server).onChange(async (v) => { s.server = v.trim(); await this.plugin.saveData(this.plugin.data); }));
-    new Setting(containerEl).setName(t("settings.vault")).setDesc(t("settings.vaultDesc"))
-      .addText((t) => t.setValue(s.vault).onChange(async (v) => { s.vault = v.trim(); await this.plugin.saveData(this.plugin.data); }));
-    if (s.token) {
-      new Setting(containerEl).setName(t("settings.connected")).setDesc(t("settings.connectedDesc", { device: s.deviceName || t("settings.thisDevice"), status: this.plugin.statusText }))
-        .addButton((b) => b.setButtonText(t("settings.syncNow")).onClick(() => {
+    const connected = () => !!this.plugin.data.settings.token;
+    return [
+      {
+        name: t("settings.server"),
+        desc: t("settings.serverDesc"),
+        aliases: ["url", "sync", "osynced"],
+        control: {
+          type: "text",
+          key: "server",
+          placeholder: "https://sync.example.com",
+          validate: (v: string) =>
+            !v || /^https:\/\//.test(v) || /^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(v) ? undefined : t("notice.needHttps"),
+        },
+      },
+      {
+        name: t("settings.vault"),
+        desc: t("settings.vaultDesc"),
+        control: { type: "text", key: "vault", placeholder: "main" },
+      },
+      {
+        name: t("settings.connect"),
+        desc: t("settings.connectDesc"),
+        visible: () => !connected(),
+        action: () => void this.plugin.pair().then(() => this.update()),
+      },
+      {
+        id: "status",
+        name: t("settings.connected"),
+        desc: t("settings.connectedDesc", { device: s.deviceName || t("settings.thisDevice"), status: this.plugin.statusText }),
+        visible: connected,
+      },
+      {
+        name: t("settings.syncNow"),
+        visible: connected,
+        action: () => {
           void this.plugin.fullSync();
           new Notice(t("notice.syncing"));
-        }))
-        .addButton((b) => b.setButtonText(t("settings.disconnect")).setClass("mod-warning").onClick(async () => {
-          await this.plugin.unpair();
-          this.display();
-        }));
-    } else {
-      new Setting(containerEl).setName(t("settings.connect"))
-        .setDesc(t("settings.connectDesc"))
-        .addButton((b) => b.setButtonText(t("settings.connectButton")).setCta().onClick(async () => {
-          await this.plugin.pair();
-          this.display();
-        }));
-    }
+        },
+      },
+      {
+        name: t("settings.disconnect"),
+        visible: connected,
+        action: () => void this.plugin.unpair().then(() => this.update()),
+      },
+    ];
+  }
+
+  getControlValue(key: string): unknown {
+    return (this.plugin.data.settings as unknown as Record<string, unknown>)[key];
+  }
+
+  async setControlValue(key: string, value: unknown): Promise<void> {
+    (this.plugin.data.settings as unknown as Record<string, unknown>)[key] = typeof value === "string" ? value.trim() : value;
+    await this.plugin.saveData(this.plugin.data);
   }
 }
 
